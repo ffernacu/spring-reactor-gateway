@@ -1,0 +1,33 @@
+server:
+  port: 8099
+spring:
+  application:
+   name: spring-reactor-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: m1-service
+              uri: lb://SPRING-REACTOR-WEB #nombre del registro en eureka or use http://localhost:8080
+              predicates:
+                - Path=/m1/** #representa la ruta de redireccion
+              filters:
+                - RewritePath=/m1/(?<x>.*), /$\{x} #sobrescribe la ruta de redireccion y removiendo m1 del path
+            - id: m2-service
+              uri: http://localhost:8081
+              predicates:
+                - Path=/m2/**
+              filters:
+                - RewritePath=/m2/(?<x>.*), /$\{x}
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+
+
